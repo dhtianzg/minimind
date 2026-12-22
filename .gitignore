@@ -5,3 +5,5 @@ out
 website/
 docs-minimind/
 .vscode
+.venv
+dataset/*
