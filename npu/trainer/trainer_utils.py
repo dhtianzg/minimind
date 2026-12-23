@@ -149,8 +149,13 @@ def init_model(lm_config, from_weight='pretrain', tokenizer_path='../../model', 
     model = MiniMindForCausalLM(lm_config)
 
     if from_weight!= 'none':
-        moe_suffix = '_moe' if lm_config.use_moe else ''
-        weight_path = f'{save_dir}/{from_weight}_{lm_config.hidden_size}{moe_suffix}.pth'
+        if from_weight.endswith('.pth'):
+            # [NPU] 新增：允许直接指定权重文件名/路径（如 pretrain_768_ffn.pth），
+            # 覆盖用户自定义命名（默认拼接逻辑 {from_weight}_{hidden_size}{moe_suffix}.pth 找不到 renamed 权重）
+            weight_path = from_weight if os.path.exists(from_weight) else os.path.join(save_dir, from_weight)
+        else:
+            moe_suffix = '_moe' if lm_config.use_moe else ''
+            weight_path = f'{save_dir}/{from_weight}_{lm_config.hidden_size}{moe_suffix}.pth'
         weights = torch.load(weight_path, map_location='cpu')
         model.load_state_dict(weights, strict=False)
         del weights
